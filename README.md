@@ -1,71 +1,63 @@
-# SQL Data Warehouse & Analytics Project
+# SQL Data Warehouse
 
-Welcome to the **Data Warehouse & Analytics Project** repository! 🚀  
-This portfolio project walks through an end-to-end data warehousing and analytics solution—from standing up a warehouse to producing actionable insights—while showcasing best practices in data engineering and analytics.
+A SQL Server warehouse that combines sales data from two business systems, a CRM and an ERP, into one clean model that is ready for analysis.
 
----
-## Project Overview
+![Data architecture](docs/data_architecture.png)
 
-1) **Data Architecture** – Medallion design with **Bronze**, **Silver**, and **Gold** layers for clarity, quality, and performance.  
-2) **ETL/ELT Pipelines** – Extract, transform, and load data from source systems into the warehouse with reliable, repeatable jobs.  
-3) **Data Modeling** – Well-structured **fact** and **dimension** tables optimized for analytical queries.  
-4) **Analytics & Reporting** – SQL-based analyses and dashboards that turn data into actionable insights.
+## What it does
 
----
+The data moves through three layers:
 
-This repo is a solid reference if you’re exploring or showcasing skills in:
+| Layer | Purpose | Scripts |
+| --- | --- | --- |
+| Bronze | Load six CSV files exactly as they arrive | `scripts/bronze/` |
+| Silver | Clean and standardize the data | `scripts/silver/` |
+| Gold | Present a star schema for analysis | `scripts/gold/` |
 
-- **SQL Development**
-- **Data Architecture**
-- **Data Engineering**
-- **ETL/ELT Pipeline Development**
-- **Data Modeling**
-- **Data Analytics**
+The gold layer has one fact view, `fact_sales`, and two dimension views, `dim_customers` and `dim_products`. Every column is described in the [data catalog](docs/data_catalog.md).
 
----
+![Data model](docs/data_model.png)
 
-## 🚀 Project Requirements
+## Data problems it fixes
 
-### Building the Data Warehouse (Data Engineering)
+- **Duplicate customers:** keeps only the newest record for each customer.
+- **Mixed codes:** turns values such as `M`, `F`, `DE` and `USA` into full words.
+- **Invalid dates:** replaces order, shipping and due dates that are zero or the wrong length with empty values.
+- **Wrong sales amounts:** recalculates sales when they are missing, not positive, or do not equal quantity times price.
+- **Mismatched IDs:** removes extra prefixes so that CRM and ERP customers can be joined.
+- **Conflicting gender values:** trusts the CRM first and uses the ERP only to fill gaps.
 
-**Goal**  
-Create a modern data warehouse in **SQL Server** that consolidates sales data to support analytical reporting and informed decisions.
+The scripts in [`tests/`](tests) check for duplicate keys, extra spaces, invalid values and sales rows that match no customer or product.
 
-**Specifications**  
-- **Data Sources:** Load data from two systems (**ERP** and **CRM**) provided as CSVs.  
-- **Data Quality:** Clean and fix quality issues before analysis.  
-- **Integration:** Merge both sources into one intuitive, analytics-ready data model.  
-- **Scope:** Work with the most recent dataset only; historical storage isn’t required.  
-- **Documentation:** Deliver clear documentation of the data model for both business and analytics users.
+## How to run it
 
----
+You need SQL Server and SQL Server Management Studio.
 
-## Data Architecture
-The data architecture for this project follows the Medallian Architecture
-<img width="6235" height="3216" alt="data_architecture" src="https://github.com/user-attachments/assets/ef2e9259-a225-452c-b22b-3615a87fb5a0" />
+> **Warning:** `init_database.sql` deletes any existing database named `DataWarehouse`.
 
----
+1. Run `scripts/init_database.sql`.
+2. Run `scripts/bronze/ddl_bronze.sql`, then `scripts/bronze/proc_load_broze.sql`.
+3. Change the file paths in the bronze load procedure to where your CSV files are, then run `EXEC bronze.load_bronze;`.
+4. Run `scripts/silver/ddl_silver.sql`, then `scripts/silver/proc_load_silver.sql`, then `EXEC silver.load_silver;`.
+5. Run `tests/quality_checks_silver.sql` and review the results.
+6. Run `scripts/gold/ddl_gold.sql`, then `tests/quality_checks_gold.sql`.
 
-### BI: Analytics & Reporting (Data Analytics)
+The original CSV files are not in this repository.
 
-**Goal**  
-Build **SQL-driven** analyses to provide deep insights into:
-- **Customer behavior**
-- **Product performance**
-- **Sales trends**
+## What the data shows
 
-These outputs equip stakeholders with key business metrics to drive **strategic decision-making**.
+The analysis built on this model is in [sql-explore-analytics-toolkit](https://github.com/saeedengai/sql-explore-analytics-toolkit).
 
-## 🛡️ License
+## More documentation
 
-This project is distributed under the **MIT License** — see the [LICENSE](LICENSE) file for details.  
-You’re welcome to use, adapt, and redistribute the work, provided appropriate credit is given.
+[ETL methods](docs/ETL.png) · [Data flow](docs/data_flow.png) · [How the sources connect](docs/data_integration.png) · [Naming rules](docs/naming_conventions.md)
 
----
+## Credit
 
-## 🌟 About Me
+Built during the Udemy course taught by Baraa Khatib Salkini. Course materials © their owners.
 
-My name is **Saeed Hosseinzadeh**.
-*I bridge the gap between cutting-edge AI solutions and real-world engineering challenges.*
+## License
 
-Applied AI & Machine Learning Engineer | Data Analyst | Materials & Advanced Manufacturing Engineer
+[MIT](LICENSE)
+
+Built by [Saeed Hosseinzadeh](https://github.com/saeedengai)
