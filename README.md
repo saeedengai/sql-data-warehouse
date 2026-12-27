@@ -52,6 +52,10 @@ The analysis built on this model is in [sql-explore-analytics-toolkit](https://g
 
 [ETL methods](docs/ETL.png) · [Data flow](docs/data_flow.png) · [How the sources connect](docs/data_integration.png) · [Naming rules](docs/naming_conventions.md)
 
+## Credit
+
+Built during the Udemy course taught by Baraa Khatib Salkini. Course materials © their owners.
+
 ## License
 
 [MIT](LICENSE)
